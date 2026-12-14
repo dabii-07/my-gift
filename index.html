@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Christmas Gift For You</title>
+<meta name="claude:search" content="An animated Christmas greeting card. A wrapped gift box sits under falling snow; tapping it opens the lid, bursts confetti, and a pink teddy bear pops out offering a bouquet of pink flowers before a personal message card appears. Similar to a digital Christmas e-card or virtual gift reveal.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+  :root {
+    --bg1: #dbeafe; --bg2: #f8fafc; --text: #1b2a41; --muted: #4a5d78;
+    --card: rgba(255,255,255,.88); --snow: #8fa9c9;
+    --red: #c62839; --red2: #a61e2e; --gold: #f4c430;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg1: #0b1530; --bg2: #1c2f5a; --text: #f5f7ff; --muted: #b8c4e0;
+      --card: rgba(20,32,66,.88); --snow: #ffffff;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg1: #0b1530; --bg2: #1c2f5a; --text: #f5f7ff; --muted: #b8c4e0;
+    --card: rgba(20,32,66,.88); --snow: #ffffff;
+  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); height: 100%; }
+  body {
+    margin: 0; height: 100%;
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--text);
+    background: linear-gradient(180deg, var(--bg1), var(--bg2)) fixed;
+    background-color: var(--bg1);
+  }
+  #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  main {
+    position: relative; min-height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px 16px; text-align: center; gap: 18px;
+  }
+  h1 { margin: 0; font-size: clamp(28px, 7vw, 48px); line-height: 1.15; }
+  .hint { margin: 0; color: var(--muted); font-style: italic; transition: opacity .4s; }
+
+  /* The gift box, drawn with CSS */
+  .gift { position: relative; width: 180px; height: 320px; border: 0; background: none; cursor: pointer; padding: 0; }
+  .gift:focus-visible { outline: 3px solid var(--gold); outline-offset: 6px; border-radius: 8px; }
+  .box { position: absolute; bottom: 0; left: 10px; width: 160px; height: 110px; background: var(--red); border-radius: 6px; box-shadow: 0 10px 20px rgba(0,0,0,.25); }
+  .box::before, .lid::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 24px; margin-left: -12px; background: var(--gold); }
+  .lid {
+    position: absolute; bottom: 100px; left: 0; width: 180px; height: 38px;
+    background: var(--red2); border-radius: 6px; transform-origin: left bottom;
+    transition: transform .7s cubic-bezier(.3,1.4,.5,1), opacity .7s ease .1s;
+  }
+  .bow { position: absolute; top: -26px; left: 50%; width: 0; height: 0; }
+  .bow::before, .bow::after {
+    content: ""; position: absolute; top: 0; width: 38px; height: 26px;
+    border: 8px solid var(--gold); border-radius: 50%;
+  }
+  .bow::before { right: 0; transform: rotate(-25deg); }
+  .bow::after { left: 0; transform: rotate(25deg); }
+  .gift:not(.open) { animation: wiggle 2.4s ease-in-out infinite; }
+  .gift.open .lid { transform: translate(-120px, 30px) rotate(-70deg); opacity: 0; }
+  @keyframes wiggle { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-4deg); } 92% { transform: rotate(4deg); } }
+
+  /* The pink teddy bear and his bouquet */
+  .bear { position: absolute; bottom: 90px; left: 20px; width: 140px; height: 200px; opacity: 0;
+    transform: translateY(110px) scale(.8); transform-origin: bottom center;
+    transition: transform .9s cubic-bezier(.3,1.5,.5,1) .35s, opacity .3s .35s; }
+  .gift.open .bear { opacity: 1; transform: none; }
+  .bouquet { position: absolute; bottom: 92px; left: 48px; width: 84px; height: 91px; opacity: 0;
+    transform: translateY(40px) scale(.3); transform-origin: bottom center;
+    transition: transform .6s ease .9s, opacity .4s ease .9s; }
+  .gift.open .bouquet { opacity: 1; transform: none; animation: offer 2.2s ease-in-out 1.6s infinite; }
+  @keyframes offer { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-6px) rotate(-4deg); } }
+
+  /* The message card */
+  .card {
+    max-width: 440px; padding: 20px 24px; border-radius: 16px;
+    background: var(--card); box-shadow: 0 8px 30px rgba(0,0,0,.2);
+    opacity: 0; transform: translateY(20px); pointer-events: none; display: none;
+    transition: opacity .8s, transform .8s;
+  }
+  .card.show { display: block; }
+  .card.visible { opacity: 1; transform: none; pointer-events: auto; }
+  .card p { margin: 0 0 12px; font-size: 1.1rem; line-height: 1.5; }
+  .card .from { color: var(--muted); font-style: italic; margin-bottom: 14px; }
+  button.again {
+    font: inherit; padding: 8px 18px; border-radius: 999px; cursor: pointer;
+    border: 2px solid var(--red); background: transparent; color: var(--text);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gift:not(.open) { animation: none; }
+    .lid, .card, .bear, .bouquet { transition: none; }
+    .gift.open .bouquet { animation: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<main>
+  <h1 id="title">Merry Christmas!</h1>
+  <p class="hint" id="hint">There’s a gift waiting for you. Tap it to open!</p>
+
+  <button class="gift" id="gift" aria-label="Open your Christmas gift">
+    <svg class="bear" viewBox="0 0 140 200" aria-hidden="true">
+      <circle cx="32" cy="30" r="16" fill="#f48fb1"/><circle cx="32" cy="30" r="8" fill="#ffd1e3"/>
+      <circle cx="108" cy="30" r="16" fill="#f48fb1"/><circle cx="108" cy="30" r="8" fill="#ffd1e3"/>
+      <ellipse cx="70" cy="142" rx="44" ry="54" fill="#f9a8c9"/>
+      <ellipse cx="70" cy="150" rx="27" ry="32" fill="#ffe3ee"/>
+      <path d="M30 112 Q34 150 54 168 M110 112 Q106 150 86 168" stroke="#f9a8c9" stroke-width="20" stroke-linecap="round" fill="none"/>
+      <circle cx="70" cy="60" r="44" fill="#f9a8c9"/>
+      <ellipse cx="70" cy="74" rx="20" ry="15" fill="#ffe3ee"/>
+      <ellipse cx="70" cy="67" rx="7" ry="5" fill="#b03a6b"/>
+      <path d="M70 72v5M70 77q-6 6-12 2M70 77q6 6 12 2" stroke="#b03a6b" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <circle cx="54" cy="52" r="5" fill="#3a1d2b"/><circle cx="86" cy="52" r="5" fill="#3a1d2b"/>
+      <circle cx="52.5" cy="50.5" r="1.6" fill="#fff"/><circle cx="84.5" cy="50.5" r="1.6" fill="#fff"/>
+      <circle cx="40" cy="68" r="7" fill="#ff8fb8" opacity=".6"/><circle cx="100" cy="68" r="7" fill="#ff8fb8" opacity=".6"/>
+    </svg>
+    <div class="box"></div>
+    <div class="lid"><div class="bow"></div></div>
+    <svg class="bouquet" viewBox="0 0 120 130" aria-hidden="true">
+      <defs><g id="fl">
+        <circle cx="0" cy="-9" r="7"/><circle cx="0" cy="-9" r="7" transform="rotate(72)"/>
+        <circle cx="0" cy="-9" r="7" transform="rotate(144)"/><circle cx="0" cy="-9" r="7" transform="rotate(216)"/>
+        <circle cx="0" cy="-9" r="7" transform="rotate(288)"/><circle r="5" fill="#fff3a8"/>
+      </g></defs>
+      <ellipse cx="26" cy="50" rx="14" ry="6" fill="#6fcf97" transform="rotate(-30 26 50)"/>
+      <ellipse cx="94" cy="50" rx="14" ry="6" fill="#6fcf97" transform="rotate(30 94 50)"/>
+      <use href="#fl" transform="translate(60 26) scale(1.3)" fill="#ff5fa2"/>
+      <use href="#fl" transform="translate(34 38)" fill="#ff8fbd"/>
+      <use href="#fl" transform="translate(86 38)" fill="#ff8fbd"/>
+      <use href="#fl" transform="translate(46 54) scale(.9)" fill="#ffb3d1"/>
+      <use href="#fl" transform="translate(74 54) scale(.9)" fill="#ffb3d1"/>
+      <polygon points="60,128 16,58 104,58" fill="#fff0f6" stroke="#f48fb1" stroke-width="3" stroke-linejoin="round"/>
+      <ellipse cx="48" cy="101" rx="10" ry="6" fill="#e91e63" transform="rotate(-20 48 101)"/>
+      <ellipse cx="72" cy="101" rx="10" ry="6" fill="#e91e63" transform="rotate(20 72 101)"/>
+      <circle cx="60" cy="102" r="4" fill="#c2185b"/>
+      <circle cx="34" cy="88" r="9" fill="#f9a8c9" stroke="#f48fb1" stroke-width="2"/>
+      <circle cx="86" cy="88" r="9" fill="#f9a8c9" stroke="#f48fb1" stroke-width="2"/>
+    </svg>
+  </button>
+
+  <section class="card" id="card">
+    <p id="message"></p>
+    <p class="from" id="from"></p>
+    <button class="again" id="again">Wrap it again</button>
+  </section>
+</main>
+
+<script>
+  // ===== EDIT THESE THREE LINES TO PERSONALIZE THE GIFT =====
+  const TO_NAME = "My darling";
+  const FROM_NAME = "ur poging arbai";
+  const MESSAGE = " eyyy plawers for uu hehehe 🌸";
+  // ===========================================================
+
+  document.getElementById("title").textContent = "Merry Christmas, " + TO_NAME + "!";
+  document.getElementById("message").textContent = MESSAGE;
+  document.getElementById("from").textContent = "With love, " + FROM_NAME;
+
+  const gift = document.getElementById("gift");
+  const card = document.getElementById("card");
+  const hint = document.getElementById("hint");
+  const START_HINT = hint.textContent;
+  const canvas = document.getElementById("snow");
+  const ctx = canvas.getContext("2d");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener("resize", resize);
+
+  // Snowflakes
+  const flakes = [];
+  const flakeCount = reduce ? 30 : 110;
+  for (let i = 0; i < flakeCount; i++) {
+    flakes.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+                  r: Math.random() * 3 + 1, speed: Math.random() * 1 + 0.4, drift: Math.random() * 2 * Math.PI });
+  }
+
+  // Confetti
+  let confetti = [];
+  const colors = ["#ff5fa2", "#ff8fbd", "#ffb3d1", "#f4c430", "#ffffff", "#e63946"];
+  function burst() {
+    if (reduce) return;
+    for (let i = 0; i < 90; i++) {
+      confetti.push({ x: canvas.width / 2, y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 12, vy: Math.random() * -12 - 2,
+        size: Math.random() * 6 + 4, color: colors[Math.floor(Math.random() * colors.length)], life: 120 });
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--snow");
+    for (const f of flakes) {
+      f.y += f.speed;
+      f.drift += 0.02;
+      f.x += Math.sin(f.drift) * 0.5;
+      if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (const c of confetti) {
+      c.x += c.vx; c.y += c.vy; c.vy += 0.3; c.life--;
+      ctx.fillStyle = c.color;
+      ctx.fillRect(c.x, c.y, c.size, c.size * 0.6);
+    }
+    confetti = confetti.filter(function (c) { return c.life > 0; });
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  // Open the gift
+  gift.addEventListener("click", function () {
+    if (gift.classList.contains("open")) return;
+    gift.classList.add("open");
+    hint.textContent = "Aww! A pink teddy bear brought you flowers 🌸";
+    burst();
+    card.classList.add("show");
+    setTimeout(function () { card.classList.add("visible"); }, 50);
+  });
+
+  // Wrap it again
+  document.getElementById("again").addEventListener("click", function () {
+    card.classList.remove("visible");
+    gift.classList.remove("open");
+    hint.textContent = START_HINT;
+    setTimeout(function () { card.classList.remove("show"); }, 800);
+  });
+</script>
+</body>
+</html>
